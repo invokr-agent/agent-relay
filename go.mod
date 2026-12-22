@@ -4,10 +4,10 @@ go 1.26.3
 
 require (
 	github.com/invokr-agent/acp v0.1.0
-	github.com/zalando/go-keyring v0.2.8
-	golang.org/x/mod v0.43.0
+	github.com/zalando/go-keyring v0.2.9
+	golang.org/x/mod v0.44.0
 	golang.org/x/sys v0.51.0
-	golang.org/x/term v0.48.0
+	golang.org/x/term v0.49.0
 )
 
 require (
