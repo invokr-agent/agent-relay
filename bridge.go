@@ -52,24 +52,23 @@ type Bridge struct {
 }
 
 type chat struct {
-	key, id  string
-	t        Client
-	inbox    chan Inbound
-	session  acp.SessionID
-	approver string // SenderID of the prompt in flight; "" between prompts
-	turn     int64  // bumped as each prompt starts and ends: an answer outliving its prompt is refused
-	lost     bool   // a prompt's answer never arrived: the reconnect notice is owed to it
-	window   time.Time
-	count    int // messages since window; Run's goroutine only
-	mu       sync.Mutex
-	reply    strings.Builder
-	loading  bool // a session/load replay is running: its updates are history, not news
-	noticed  bool // Notice was appended to a reply; serve's goroutine only
-	mode     string
-	title    string // the agent's name for the session
-	opts     []acp.SessionConfigOption
-	statusMu sync.Mutex // orders status pushes; guards shown
-	shown    string     // status last pushed to the client
+	key, id     string
+	t           Client
+	inbox       chan Inbound
+	session     acp.SessionID
+	approver    string // SenderID of the prompt in flight; "" between prompts
+	turn        int64  // bumped as each prompt starts and ends: an answer outliving its prompt is refused
+	lost        bool   // a prompt's answer never arrived: the reconnect notice is owed to it
+	window      time.Time
+	count       int // messages since window; Run's goroutine only
+	mu          sync.Mutex
+	reply       strings.Builder
+	loading     bool // a session/load replay is running: its updates are history, not news
+	noticed     bool // Notice was appended to a reply; serve's goroutine only
+	mode, title string
+	opts        []acp.SessionConfigOption
+	statusMu    sync.Mutex // orders status pushes; guards shown
+	shown       string     // status last pushed to the client
 }
 
 func (c *chat) current() acp.SessionID {

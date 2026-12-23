@@ -74,6 +74,5 @@ func statusText(agent, cwd, mode, title string, opts []acp.SessionConfigOption) 
 			head = append(head, value)
 		}
 	}
-	head = slices.DeleteFunc(append(head, title), func(s string) bool { return s == "" })
-	return strings.Join(head, " · ") + "\n📁 " + cwd
+	return strings.Join(slices.DeleteFunc(append(head, title), func(s string) bool { return s == "" }), " · ") + "\n📁 " + cwd
 }
