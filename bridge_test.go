@@ -131,6 +131,11 @@ func (a *fakeAgent) Prompt(ctx context.Context, req acp.PromptRequest) (acp.Prom
 			Update: acp.SessionUpdate{CurrentModeUpdate: &acp.CurrentModeUpdate{CurrentModeID: "plan"}}}); err != nil {
 			return acp.PromptResponse{}, err
 		}
+	case "title":
+		if err := a.conn.SessionUpdate(ctx, acp.SessionNotification{SessionID: req.SessionID,
+			Update: acp.SessionUpdate{SessionInfoUpdate: &acp.SessionInfoUpdate{Title: "Fix the\nlogin test"}}}); err != nil {
+			return acp.PromptResponse{}, err
+		}
 	case "die":
 		os.Exit(0) // the agent process itself goes away
 	case "run":
@@ -788,6 +793,11 @@ func TestBridgeStatus(t *testing.T) {
 	chat.next(t)
 	if got := <-board.status; !strings.HasPrefix(got, "🤖 fake 1.0 · plan · m1\n") {
 		t.Fatalf("status after mode change = %q", got)
+	}
+	chat.say("title")
+	chat.next(t)
+	if got, want := <-board.status, "🤖 fake 1.0 · plan · m1\n💬 Fix the login test\n📁 "+cwd; got != want {
+		t.Fatalf("status after a title = %q, want %q", got, want)
 	}
 	chat.say("hi")
 	chat.next(t)

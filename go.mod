@@ -3,7 +3,7 @@ module github.com/invokr-agent/agent-relay
 go 1.26.3
 
 require (
-	github.com/invokr-agent/acp v0.1.0
+	github.com/invokr-agent/acp v0.1.1-0.20261223110439-70e3af267a96
 	github.com/zalando/go-keyring v0.2.9
 	golang.org/x/mod v0.44.0
 	golang.org/x/sys v0.51.0

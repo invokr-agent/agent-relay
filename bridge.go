@@ -66,6 +66,7 @@ type chat struct {
 	loading  bool // a session/load replay is running: its updates are history, not news
 	noticed  bool // Notice was appended to a reply; serve's goroutine only
 	mode     string
+	title    string
 	opts     []acp.SessionConfigOption
 	statusMu sync.Mutex // orders status pushes; guards shown
 	shown    string     // status last pushed to the client
@@ -447,7 +448,7 @@ func (b *Bridge) newSession(ctx context.Context, c *chat, reached *Reached) erro
 		return errors.New("new session: agent restarted")
 	}
 	b.sessions.Delete(c.current())
-	c.set(func() { c.session = resp.SessionID })
+	c.set(func() { c.session, c.title = resp.SessionID, "" })
 	noteSession(c, resp.Modes, resp.ConfigOptions)
 	b.sessions.Store(resp.SessionID, c)
 	return b.Store.SetSessionID(c.key, string(resp.SessionID))
@@ -481,7 +482,7 @@ func (b *Bridge) resetChats() {
 		b.sessions.Delete(c.current())
 		c.set(func() {
 			c.session, c.approver, c.lost, c.loading = acp.SessionID(""), "", false, false
-			c.mode, c.opts = "", nil
+			c.mode, c.title, c.opts = "", "", nil
 			c.reply.Reset()
 		})
 	}

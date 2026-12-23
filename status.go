@@ -34,6 +34,8 @@ func noteUpdate(c *chat, u acp.SessionUpdate) bool {
 		c.set(func() { c.mode = string(u.CurrentModeUpdate.CurrentModeID) })
 	case u.ConfigOptionUpdate != nil:
 		c.set(func() { c.opts = u.ConfigOptionUpdate.ConfigOptions })
+	case u.SessionInfoUpdate != nil && u.SessionInfoUpdate.Title != "":
+		c.set(func() { c.title = strings.Join(strings.Fields(u.SessionInfoUpdate.Title), " ") })
 	default:
 		return false
 	}
@@ -50,7 +52,7 @@ func (b *Bridge) showStatus(ctx context.Context, c *chat, agent string) {
 	c.statusMu.Lock()
 	defer c.statusMu.Unlock()
 	var text string
-	c.set(func() { text = statusText(agent, b.Cwd, c.mode, c.opts) })
+	c.set(func() { text = statusText(agent, b.Cwd, c.mode, c.title, c.opts) })
 	if text == c.shown {
 		return
 	}
@@ -61,8 +63,8 @@ func (b *Bridge) showStatus(ctx context.Context, c *chat, agent string) {
 	c.shown = text
 }
 
-// statusText reads e.g. "🤖 invokr 0.6.6 · auto · qwen · high\n📁 /home/me/app".
-func statusText(agent, cwd, mode string, opts []acp.SessionConfigOption) string {
+// statusText reads e.g. "🤖 invokr 0.6.6 · auto · qwen · high\n💬 Fix the login test\n📁 /home/me/app".
+func statusText(agent, cwd, mode, title string, opts []acp.SessionConfigOption) string {
 	head := []string{StatusPrefix + agent}
 	if mode != "" {
 		head = append(head, mode)
@@ -74,5 +76,9 @@ func statusText(agent, cwd, mode string, opts []acp.SessionConfigOption) string 
 			head = append(head, value)
 		}
 	}
-	return strings.Join(head, " · ") + "\n📁 " + cwd
+	text := strings.Join(head, " · ")
+	if title != "" {
+		text += "\n💬 " + title
+	}
+	return text + "\n📁 " + cwd
 }
