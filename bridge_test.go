@@ -735,6 +735,9 @@ func TestSessionFromAReplacedAgentIsDropped(t *testing.T) {
 	}
 	var conn = acp.Connect(ctx, b, c, c)
 	defer func() { _ = conn.Close() }()
+	if _, initErr := conn.Initialize(ctx, acp.InitializeRequest{ProtocolVersion: acp.V1}); initErr != nil {
+		t.Fatal(initErr)
+	}
 	// The chat holds this agent, and the relay is on a later generation: the
 	// agent below is the one that has already been replaced.
 	var old = &Reached{conn: conn, ctx: ctx, canLoad: true}
@@ -796,7 +799,7 @@ func TestBridgeStatus(t *testing.T) {
 	}
 	chat.say("title")
 	chat.next(t)
-	if got, want := <-board.status, "🤖 fake 1.0 · plan · m1\n💬 Fix the login test\n📁 "+cwd; got != want {
+	if got, want := <-board.status, "🤖 fake 1.0 · plan · m1 · Fix the login test\n📁 "+cwd; got != want {
 		t.Fatalf("status after a title = %q, want %q", got, want)
 	}
 	chat.say("hi")

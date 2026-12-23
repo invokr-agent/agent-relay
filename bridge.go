@@ -66,7 +66,7 @@ type chat struct {
 	loading  bool // a session/load replay is running: its updates are history, not news
 	noticed  bool // Notice was appended to a reply; serve's goroutine only
 	mode     string
-	title    string
+	title    string // the agent's name for the session
 	opts     []acp.SessionConfigOption
 	statusMu sync.Mutex // orders status pushes; guards shown
 	shown    string     // status last pushed to the client

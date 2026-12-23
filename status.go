@@ -3,6 +3,7 @@ package relay
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/invokr-agent/acp"
@@ -63,22 +64,16 @@ func (b *Bridge) showStatus(ctx context.Context, c *chat, agent string) {
 	c.shown = text
 }
 
-// statusText reads e.g. "🤖 invokr 0.6.6 · auto · qwen · high\n💬 Fix the login test\n📁 /home/me/app".
+// statusText reads e.g. "🤖 invokr 0.6.6 · auto · qwen · high · Fix the login test\n📁 /home/me/app".
 func statusText(agent, cwd, mode, title string, opts []acp.SessionConfigOption) string {
-	head := []string{StatusPrefix + agent}
-	if mode != "" {
-		head = append(head, mode)
-	}
+	head := []string{StatusPrefix + agent, mode}
 	for _, o := range opts {
 		var value string
 		if (o.Category == acp.SessionConfigOptionCategoryModel || o.Category == acp.SessionConfigOptionCategoryThoughtLevel) &&
-			json.Unmarshal(o.CurrentValue, &value) == nil && value != "" {
+			json.Unmarshal(o.CurrentValue, &value) == nil {
 			head = append(head, value)
 		}
 	}
-	text := strings.Join(head, " · ")
-	if title != "" {
-		text += "\n💬 " + title
-	}
-	return text + "\n📁 " + cwd
+	head = slices.DeleteFunc(append(head, title), func(s string) bool { return s == "" })
+	return strings.Join(head, " · ") + "\n📁 " + cwd
 }
